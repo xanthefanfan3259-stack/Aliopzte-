@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقديم الانضمام للسيرفر</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { background-color: #1e293b; padding: 30px; border-radius: 12px; width: 100%; max-width: 450px; border-top: 4px solid #3b82f6; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
+        h2 { text-align: center; color: #3b82f6; margin-bottom: 25px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #cbd5e1; font-weight: 600; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #475569; border-radius: 6px; background-color: #0f172a; color: #ffffff; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 14px; background-color: #3b82f6; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; }
+        .result-box { display: none; margin-top: 20px; padding: 15px; background-color: #16a34a; border-radius: 6px; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 استمارة التقديم للسيرفر</h2>
+    <form id="applicationForm">
+        <div class="form-group">
+            <label>اسمك في اللعبة (Username):</label>
+            <input type="text" id="username" required placeholder="اكتب اسمك داخل اللعبة">
+        </div>
+        <div class="form-group">
+            <label>حسابك في الديسكورد:</label>
+            <input type="text" id="discordName" required placeholder="اكتب حسابك (مثال: king11)">
+        </div>
+        <div class="form-group">
+            <label>العمر:</label>
+            <input type="number" id="age" required placeholder="كم عمرك؟">
+        </div>
+        <div class="form-group">
+            <label>مستواك في اللعب:</label>
+            <select id="level" required>
+                <option value="" disabled selected>اختر مستواك...</option>
+                <option value="محترف (Pro)">محترف (Pro)</option>
+                <option value="متوسط">متوسط</option>
+                <option value="مبتدئ">مبتدئ</option>
+            </select>
+        </div>
+        <button type="submit" id="submitBtn">إرسال التقديم 🚀</button>
+    </form>
+    
+    <div class="result-box" id="successMessage">🎉 تم إرسال تقديمك بنجاح! انتظر مراجعة الإدارة.</div>
+</div>
+
+<script>
+    document.getElementById('applicationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.innerText = "جاري الإرسال...";
+        submitBtn.disabled = true;
+        
+        const username = document.getElementById('username').value;
+        const discordName = document.getElementById('discordName').value;
+        const age = document.getElementById('age').value;
+        const level = document.getElementById('level').value;
+
+        // تشفير البيانات تلقائياً لإرسالها للوحة الإدارة
+        const rawText = `${username}||${discordName}||${age}||${level}`;
+        const encodedText = btoa(unescape(encodeURIComponent(rawText)));
+        const finalAdminCode = `ATERNOS-${encodedText}`;
+
+        // روابط الويب هوك الخاصة بك 🛠️
+        const publicWebhook = "https://discord.com/api/webhooks/1507087968186404925/REzmRcVNRVgyrRm8L-IZ8dhOcIHmMYOPAzDIaJUyPGEOe701u4uIz6mw_t60PQXKxAk_";
+        const adminWebhook = "https://discord.com/api/webhooks/1507107284856213524/QXEFHRhXQZmKVd9mvXWrYO-ROIG_l1hMG1S6dXS9h-YnK2NFmYTnrxKsb6-kPapjtk27"; 
+
+        // باقة الروم العامة الأولى
+        const publicPacket = {
+            embeds: [{
+                title: "📝 تقديم جديد من الموقع!",
+                color: 3447003,
+                fields: [
+                    { name: "👤 اسم اللاعب:", value: username, inline: true },
+                    { name: "💬 حساب الديسكورد:", value: `@${discordName.replace('@','')}`, inline: true },
+                    { name: "🎂 العمر:", value: `${age} سنة`, inline: true },
+                    { name: "🎮 المستوى:", value: level, inline: true }
+                ],
+                footer: { text: "سيرفر أترنوس الرسمي" },
+                timestamp: new Date()
+            }]
+        };
+
+        // 📝 الرسالة الأولى للآدمن (اسم اللاعب فقط)
+        const adminPacket1 = {
+            content: `⚙️ **كود التحكم وقبول اللاعب:** ${username}`
+        };
+
+        // 📋 الرسالة الثانية للآدمن (صندوق الكود لوحده تماماً للنسخ السريع)
+        const adminPacket2 = {
+            content: `\`\`\`${finalAdminCode}\`\`\``
+        };
+
+        // إرسال للروم العامة أولاً
+        fetch(publicWebhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(publicPacket) })
+        .then(() => {
+            // إرسال الرسالة الأولى لروم الآدمن (الاسم)
+            return fetch(adminWebhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(adminPacket1) });
+        })
+        .then(() => {
+            // إرسال الرسالة الثانية لروم الآدمن (الكود فقط)
+            return fetch(adminWebhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(adminPacket2) });
+        })
+        .then(() => {
+            document.getElementById('applicationForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+        })
+        .catch(() => {
+            alert("حدث خطأ أثناء إرسال البيانات.");
+            submitBtn.disabled = false;
+            submitBtn.innerText = "إرسال التقديم 🚀";
+        });
+    });
+</script>
+</body>
+</html>
